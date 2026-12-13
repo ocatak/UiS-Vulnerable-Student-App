@@ -26,9 +26,9 @@ For detailed VM networking steps, read:
 - `admin@dat250.local` / `Admin123`
 - `teacher@dat250.local` / `Teacher123`
 - `ta@dat250.local` / `TA123`
-- `alice@student.uis.no` / `Alice123`
-- `bob@student.uis.no` / `Bob123`
-- `charlie@student.uis.no` / `Charlie123`
+- `alice@student.dat250.local` / `Alice123`
+- `bob@student.dat250.local` / `Bob123`
+- `charlie@student.dat250.local` / `Charlie123`
 
 ## Database GUI access (phpPgAdmin)
 

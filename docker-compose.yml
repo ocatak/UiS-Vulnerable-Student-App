@@ -1,10 +1,14 @@
+# Lab network binding: ports publish on 127.0.0.1 by default so the stack
+# starts on any machine and is never exposed on the LAN. For the Kali-VM topology
+# (app on the host, attacked from Kali), set LAB_IP to the host-only interface
+# address in a local .env file, e.g. LAB_IP=172.16.130.1  (.env is gitignored).
 services:
   nginx:
     image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     depends_on:
       - backend
     ports:
-      - "0.0.0.0:18181:80"
+      - "${LAB_IP:-127.0.0.1}:18181:80"
     networks:
       - dat250-net
     volumes:
@@ -32,7 +36,7 @@ services:
       POSTGRES_USER: dat250
       POSTGRES_PASSWORD: dat250
     ports:
-      - "0.0.0.0:5432:5432"
+      - "${LAB_IP:-127.0.0.1}:5432:5432"
     networks:
       - dat250-net
     volumes:
@@ -43,7 +47,7 @@ services:
   mailhog:
     image: mailhog/mailhog@sha256:8d76a3d4ffa32a3661311944007a415332c4bb855657f4f6c57996405c009bea
     ports:
-      - "0.0.0.0:8025:8025"
+      - "${LAB_IP:-127.0.0.1}:8025:8025"
     networks:
       - dat250-net
 
@@ -52,7 +56,7 @@ services:
     depends_on:
       - db
     ports:
-      - "0.0.0.0:8081:80"
+      - "${LAB_IP:-127.0.0.1}:8081:80"
     networks:
       - dat250-net
     volumes:

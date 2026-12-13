@@ -29,7 +29,7 @@ Expected:
 
 ```bash
 curl -s -c /tmp/dat250.cookies \
-  -d "email=alice@student.uis.no&password=Alice123" \
+  -d "email=alice@student.dat250.local&password=Alice123" \
   -X POST -D /tmp/dat250_login_headers.txt \
   -o /tmp/dat250_login_body.html \
   http://localhost:18181/login
@@ -48,7 +48,7 @@ Expected:
 ## 4) Password reset + MailHog
 
 ```bash
-curl -s -d "email=alice@student.uis.no" \
+curl -s -d "email=alice@student.dat250.local" \
   -X POST http://localhost:18181/reset-password \
   -o /tmp/dat250_reset_response.html
 
@@ -57,7 +57,7 @@ curl -s http://localhost:8025/api/v2/messages
 
 Expected:
 - At least one message exists in MailHog API output
-- Message for `alice@student.uis.no` contains a reset link path like `/reset-password/<token>`
+- Message for `alice@student.dat250.local` contains a reset link path like `/reset-password/<token>`
 
 ## 5) Optional DB GUI check
 

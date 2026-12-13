@@ -1,0 +1,17 @@
+NOTICE — Intentionally vulnerable software
+==========================================
+
+DAT250 SecureApp is a DELIBERATELY INSECURE web application, written for
+hands-on security teaching in a local lab (and as the companion target for the
+book "Hands-On Ethical Hacking"). It contains real, exploitable vulnerabilities
+on purpose.
+
+  * Run it ONLY on a machine or VM you control. By default the Docker stack
+    publishes its ports on 127.0.0.1 (loopback); for the Kali-VM topology set
+    LAB_IP to your host-only interface address in a local .env file. It must
+    never be reachable from a LAN or the internet.
+  * NEVER deploy it on a public network, a shared server, or any internet-facing
+    host. NEVER point tools from the companion book at any system you do not own.
+  * The MIT licence grants broad permission to use and modify this code; it does
+    NOT make the application safe to expose, and the no-warranty terms in the
+    LICENSE apply in full.
