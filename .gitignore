@@ -5,3 +5,5 @@ __pycache__/
 backend/app/uploads/*
 !backend/app/uploads/.gitkeep
 push.sh
+.claude/settings.local.json
+.DS_Store
