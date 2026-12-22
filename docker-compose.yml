@@ -2,6 +2,12 @@
 # starts on any machine and is never exposed on the LAN. For the Kali-VM topology
 # (app on the host, attacked from Kali), set LAB_IP to the host-only interface
 # address in a local .env file, e.g. LAB_IP=172.16.130.1  (.env is gitignored).
+#
+# A fixed project name keeps the container names deterministic
+# (dat250-secureapp-db-1, -backend-1, -nginx-1, ...) regardless of the clone
+# directory -- the book's `docker exec dat250-secureapp-db-1 ...` commands
+# depend on this.
+name: dat250-secureapp
 services:
   nginx:
     image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10

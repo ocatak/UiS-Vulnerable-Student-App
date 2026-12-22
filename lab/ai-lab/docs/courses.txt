@@ -1,0 +1,2 @@
+Course registration: log in, open Courses, pick a course, click Register. Each course caps at 30
+students. Drop a course from the same page before the deadline.

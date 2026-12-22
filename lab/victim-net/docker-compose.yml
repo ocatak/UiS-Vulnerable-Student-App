@@ -1,0 +1,70 @@
+name: victim-net
+
+# A small, deliberately vulnerable network for Chapters 4-7 (network/host attacks).
+# Sealed like the rest of the lab: the only port published to the host is the edge SSH,
+# and it is bound to 172.16.130.1 (the Kali host-only interface) — never 0.0.0.0.
+#
+#   Kali (172.16.130.149)  --ssh-->  edge (172.16.130.1:2222)
+#                                       |  (dual-homed: also on internal-net)
+#                                       +--> internal-app  (command injection, 5000)
+#                                       +--> internal-db   (Postgres, loot, 5432)
+#
+# internal-app and internal-db publish NOTHING and sit on an `internal` network with no
+# route to the host or the internet: they are reachable ONLY after you own the edge host.
+
+# Subnets and per-service IPs are PINNED so Chapter 5's hardcoded addresses are ground
+# truth (edge 172.24.0.2/172.23.0.4, internal-app 172.23.0.2, internal-db 172.23.0.3).
+# If 172.23.0.0/24 or 172.24.0.0/24 collides with an existing Docker network on your
+# machine, `docker compose up` errors clearly: edit both subnets to any free /24 and
+# update the two network bases wherever Chapter 5 cites them.
+networks:
+  edge-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.24.0.0/24
+  internal-net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.23.0.0/24
+
+services:
+  edge:
+    build: ./edge
+    container_name: victim-edge
+    hostname: edge
+    networks:
+      edge-net:
+        ipv4_address: 172.24.0.2     # eth0 — the network Kali reaches over :2222
+      internal-net:
+        ipv4_address: 172.23.0.4     # eth1 — the internal side; reverse-shell catch point
+    ports:
+      - "172.16.130.1:2222:22"      # Kali reaches the edge here; nothing else is exposed
+    cap_add: [NET_RAW, NET_ADMIN]    # so ping / Scapy / arpspoof work from inside the foothold
+    restart: unless-stopped
+
+  internal-app:
+    build: ./internal-app
+    container_name: victim-internal-app
+    hostname: internal-app
+    networks:
+      internal-net:
+        ipv4_address: 172.23.0.2     # no published ports — pivot-only
+    cap_add: [NET_RAW]
+    restart: unless-stopped
+
+  internal-db:
+    image: postgres:16-alpine
+    container_name: victim-internal-db
+    hostname: internal-db
+    environment:
+      POSTGRES_USER: corp
+      POSTGRES_PASSWORD: S3cretCorpPw   # same value the edge host leaks in /opt/corp/.env
+      POSTGRES_DB: corp
+    networks:
+      internal-net:
+        ipv4_address: 172.23.0.3     # no published ports — pivot-only
+    volumes:
+      - ./internal-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    restart: unless-stopped

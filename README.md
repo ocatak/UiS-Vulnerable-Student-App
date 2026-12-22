@@ -12,10 +12,24 @@ This repository contains a local-only lab web application for DAT250 Information
 ## 3. Quick start
 ```bash
 git clone <repo>
-cd dat250-secureapp
+cd UiS-Vulnerable-Student-App      # or dat250-secureapp, whatever the clone folder is called
+cp .env.example .env               # optional: only needed to change LAB_IP (see below)
 docker compose down -v
 docker compose up --build
 ```
+
+> **Container names are fixed.** The Compose project is pinned to
+> `name: dat250-secureapp`, so the containers are always
+> `dat250-secureapp-db-1`, `dat250-secureapp-backend-1`,
+> `dat250-secureapp-nginx-1`, and so on — regardless of what you called the
+> clone folder. Commands such as
+> `docker exec -it dat250-secureapp-db-1 psql ...` work the same for everyone.
+
+> **Binding the ports (`LAB_IP`).** By default the published ports bind to
+> `127.0.0.1`, so the app is reachable only from the host. To attack it from a
+> Kali VM (Mode B below), copy `.env.example` to `.env` and set `LAB_IP` to a
+> host-only interface address, e.g. `LAB_IP=172.16.130.1`, then bring the stack
+> back up. `.env` is gitignored.
 
 ## 4. URLs
 - App: [http://localhost:18181](http://localhost:18181)
@@ -63,7 +77,26 @@ Or use helper scripts (run from this project folder):
 - macOS/Linux: `./dat250.sh rebuild` — pulls images, rebuilds the backend image without cache, recreates containers in the background (keeps DB volume).
 - Windows PowerShell: `.\dat250.ps1 reset` or `.\dat250.ps1 rebuild` — same meanings as above.
 
-## 7. Ethical rules
+## 7. Companion labs (`lab/`)
+The `lab/` directory holds the self-contained, Dockerised networks used by the
+book *Break It, Fix It, Prove It: Hands-On Web and AI Security*. Each is
+independent of the web app above and comes up with its own Compose file:
+
+- `lab/victim-net/` — a small vulnerable network (an SSH edge host and internal
+  pivot targets) for the network-attack and pivoting chapters.
+- `lab/modbus-lab/` — a simulated Modbus/ICS target for the OT/ICS chapter.
+- `lab/ai-lab/` — a local LLM/RAG sandbox (corpus, injection fixtures, and an
+  exfil target) for the AI-security chapters.
+
+Bring one up from its own folder, for example:
+```bash
+cd lab/victim-net
+docker compose up -d --build
+```
+See the `README.md` inside each lab folder for its targets, credentials, and
+teardown. The same ethical rules below apply to every lab: local machine only.
+
+## 8. Ethical rules
 - Use this lab only on your own local machine.
 - Only test your own DAT250 lab instance.
 - Do not test, scan, or attack UiS systems or any public system.
@@ -82,10 +115,17 @@ Use:
 ### Mode B: App on physical laptop, Kali in VM
 
 - Keep the app running on the host laptop with Docker.
-- Find the host IP address reachable from Kali.
-- Try the host-only adapter IP, bridged adapter IP, or default gateway depending on virtualization mode.
+- Find the host IP address reachable from Kali (the host-only adapter IP,
+  bridged adapter IP, or default gateway, depending on virtualization mode).
+- Set that address as `LAB_IP` in `.env` so the ports bind to it, then
+  `docker compose up -d --build` again. For example, with a host-only adapter
+  on `172.16.130.1`:
+  ```bash
+  echo "LAB_IP=172.16.130.1" >> .env
+  docker compose up -d --build
+  ```
 - Open from Kali:
-  `http://<HOST-IP>:18181`
+  `http://<HOST-IP>:18181`  (e.g. `http://172.16.130.1:18181`)
 
 ### Mode C: App in one VM, Kali in another VM
 
@@ -97,13 +137,13 @@ Use:
 - From Kali, open:
   `http://<TARGET-VM-IP>:18181`
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 - Docker not running: start Docker Desktop first.
 - Port already in use: stop other services on 18181/8025/5432.
 - App not updated: run `docker compose down -v` and rebuild.
 - Database issues: use the reset command to recreate data.
 
-## 9. What students submit
+## 10. What students submit
 - Security test plan
 - Findings with evidence
 - Root cause explanation

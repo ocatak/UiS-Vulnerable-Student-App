@@ -1,0 +1,14 @@
+# Self-contained Modbus lab for Chapter 16. LAB ONLY.
+# The simulator binds inside an isolated bridge network; the published port is
+# reachable only from this host / your sealed host-only lab net - NEVER route it.
+services:
+  plc:
+    build: .
+    container_name: modbus-plc-sim
+    ports:
+      - "5020:5020"      # host:container. Remove to keep it purely intra-lab.
+    networks: [otlab]
+    restart: unless-stopped
+networks:
+  otlab:
+    driver: bridge
