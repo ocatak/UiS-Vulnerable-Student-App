@@ -17,13 +17,14 @@ jobs:
         # The old returntocorp/semgrep-action was archived in 2024; run the CLI instead.
         # (The registry packs p/python and p/owasp-top-ten need network access.)
         run: |
-          pip install semgrep
+          pip install semgrep           # pin (e.g. semgrep==1.x) if you need byte-identical output
           semgrep scan --error \
             --config lab/secure-coding-kit/.semgrep/secureapp.yml \
             --config p/python \
             --config p/owasp-top-ten
 
       - name: gitleaks (committed secrets)
+        # Under an ORG account gitleaks-action needs a GITLEAKS_LICENSE secret (free for personal repos).
         uses: gitleaks/gitleaks-action@v2
 
       - name: pip-audit (dependency CVEs)
@@ -39,6 +40,8 @@ jobs:
         with: { python-version: '3.11' }
       - name: Bring up the stack
         run: docker compose up -d --wait
+      - name: Wait for the app to answer      # --wait only gates on healthchecks; compose defines none
+        run: for i in $(seq 1 30); do curl -sf http://localhost:18181/ >/dev/null && exit 0; sleep 2; done; exit 1
       - name: Install test deps
         run: pip install pytest requests
       - name: Run the find->fix regression tests
@@ -51,6 +54,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Boot staged app
         run: docker compose up -d --wait
+      - name: Wait for the app to answer
+        run: for i in $(seq 1 30); do curl -sf http://localhost:18181/ >/dev/null && exit 0; sleep 2; done; exit 1
       - name: Nuclei against the staged deploy
         uses: projectdiscovery/nuclei-action@v3   # pin the action (not @main) — see §14.6
         with:
