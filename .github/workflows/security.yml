@@ -52,6 +52,6 @@ jobs:
       - name: Boot staged app
         run: docker compose up -d --wait
       - name: Nuclei against the staged deploy
-        uses: projectdiscovery/nuclei-action@main
+        uses: projectdiscovery/nuclei-action@v3   # pin the action (not @main) — see §14.6
         with:
           target: http://localhost:18181

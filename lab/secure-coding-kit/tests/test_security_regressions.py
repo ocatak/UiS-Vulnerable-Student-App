@@ -11,9 +11,13 @@ Charlie is user id 6, his grade is /grades/3; Bob is user id 5.
 Run on the Docker host:
     pytest tests/test_security_regressions.py -v
 """
+import os
 import requests
 
-BASE = "http://localhost:18181"   # CI runs on the Docker host -> localhost is correct here
+# CI runs on the Docker host, so localhost is correct. Running the suite by hand from a
+# separate Kali VM? Set TARGET to the app's LAN address (e.g. http://172.16.130.1:18181),
+# the same substitution Chapter 8 makes for every URL in Part III.
+BASE = os.getenv("TARGET", "http://localhost:18181")
 
 
 def login(email, password):
