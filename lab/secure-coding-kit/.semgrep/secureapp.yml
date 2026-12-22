@@ -3,7 +3,7 @@
 # Teaching point: the obvious rule `cur.execute(f"...")` MISSES this codebase,
 # because the f-string is built on a previous line and only the variable is
 # passed to execute(). Taint mode is what catches the real two-step sink
-# (course_routes.py:26 -> :31, admin_routes.py:100 -> :104).
+# (course_routes.py:26 -> :30, admin_routes.py:100 -> :104).
 #
 # Run from the app repo root:
 #   semgrep --config /path/to/secure-coding-kit/.semgrep/secureapp.yml backend/
@@ -33,9 +33,9 @@ rules:
       Unsalted fast hash used for a password. Use bcrypt / argon2id.
     patterns:
       - pattern-either:
-          - pattern: hashlib.sha256(...)
-          - pattern: hashlib.md5(...)
-          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.sha256($X)
+          - pattern: hashlib.md5($X)
+          - pattern: hashlib.sha1($X)
       - metavariable-regex:
           metavariable: $X
           regex: (?i).*(password|passwd|pwd).*

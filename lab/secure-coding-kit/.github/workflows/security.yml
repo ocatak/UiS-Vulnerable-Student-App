@@ -1,3 +1,8 @@
+# Install this at your repository ROOT as .github/workflows/security.yml —
+# GitHub Actions only runs workflow files found under the repo-root .github/workflows/.
+# (This copy ships inside the kit as the reference source; the app repo also ships a
+# runnable copy at the repo root.) All paths below are relative to the repo root, so
+# they point into the kit at lab/secure-coding-kit/.
 name: security
 on: [push, pull_request]
 
@@ -10,10 +15,11 @@ jobs:
 
       - name: Semgrep (custom rules + registry security packs)
         # The old returntocorp/semgrep-action was archived in 2024; run the CLI instead.
+        # (The registry packs p/python and p/owasp-top-ten need network access.)
         run: |
           pip install semgrep
           semgrep scan --error \
-            --config .semgrep/secureapp.yml \
+            --config lab/secure-coding-kit/.semgrep/secureapp.yml \
             --config p/python \
             --config p/owasp-top-ten
 
@@ -36,7 +42,7 @@ jobs:
       - name: Install test deps
         run: pip install pytest requests
       - name: Run the find->fix regression tests
-        run: pytest tests/test_security_regressions.py -v
+        run: pytest lab/secure-coding-kit/tests/test_security_regressions.py -v
 
   dast:
     needs: unit-and-regression-tests

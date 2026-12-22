@@ -9,7 +9,7 @@ LAB ONLY. Never run against, or on the same network as, a real device.
 from pymodbus.server import StartTcpServer
 from pymodbus.datastore import (
     ModbusSequentialDataBlock,
-    ModbusSlaveContext,     # <=3.6 name; renamed ModbusDeviceContext in >=3.11
+    ModbusSlaveContext,     # 3.6 name; renamed ModbusDeviceContext in a later 3.x release
     ModbusServerContext,
 )
 
