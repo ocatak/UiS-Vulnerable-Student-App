@@ -45,17 +45,19 @@ rules:
     languages: [python]
     severity: ERROR
     message: >
-      Outbound request to a user-controlled URL (SSRF). Allow-list the host and
+      Outbound request to a likely user-controlled URL (SSRF). Allow-list the host and
       block internal/link-local ranges before fetching.
-    mode: taint
-    pattern-sources:
-      - pattern: $URL
-        requires-regex: (?i)(url|host|uri|endpoint)
-    pattern-sinks:
-      - patterns:
-          - pattern-either:
-              - pattern: requests.get(...)
-              - pattern: requests.post(...)
+    # NOTE: `requires-regex` is NOT a valid pattern-sources key — Semgrep silently ignores it,
+    # which made the old taint rule fire on EVERY requests.get/post (even a constant URL).
+    # This search-mode form restricts the match to a URL argument whose name looks
+    # user-controlled, via a real `metavariable-regex` on $URL.
+    patterns:
+      - pattern-either:
+          - pattern: requests.get($URL, ...)
+          - pattern: requests.post($URL, ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: (?i)(url|host|uri|endpoint|target|link)
 
   # 4. Jinja2 |safe — XSS opt-out. Generic mode so it scans .html templates.
   - id: jinja-safe-filter

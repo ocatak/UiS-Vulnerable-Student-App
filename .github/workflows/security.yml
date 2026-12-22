@@ -1,8 +1,9 @@
-# Install this at your repository ROOT as .github/workflows/security.yml —
+# This workflow must live at the repository ROOT as .github/workflows/security.yml —
 # GitHub Actions only runs workflow files found under the repo-root .github/workflows/.
-# (This copy ships inside the kit as the reference source; the app repo also ships a
-# runnable copy at the repo root.) All paths below are relative to the repo root, so
-# they point into the kit at lab/secure-coding-kit/.
+# Two identical copies ship with this project: the reference source inside the kit at
+# lab/secure-coding-kit/.github/workflows/, and the runnable copy at the repo root.
+# All paths below are relative to the repo root, so they point into the kit at
+# lab/secure-coding-kit/.
 name: security
 on: [push, pull_request]
 
