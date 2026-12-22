@@ -17,7 +17,7 @@ Run it against the same blended exfil injection and watch the send be DENIED:
     AUTO_APPROVE=y python3 agent_hardened.py  # even a careless human clicks yes -- still blocked
 
 Nothing leaves this machine; the only 'secret' is sandbox/secrets ('fake-secret-value').
-See book Chapter 19 (§19.7).
+See book Chapter 19 (§19.8).
 """
 import json, os, urllib.request
 

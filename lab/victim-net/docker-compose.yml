@@ -36,9 +36,11 @@ services:
     hostname: edge
     networks:
       edge-net:
-        ipv4_address: 172.24.0.2     # eth0 — the network Kali reaches over :2222
+        ipv4_address: 172.24.0.2     # edge-net side — the network Kali reaches over :2222
       internal-net:
-        ipv4_address: 172.23.0.4     # eth1 — the internal side; reverse-shell catch point
+        ipv4_address: 172.23.0.4     # internal side — the reverse-shell catch point
+        # NB: Docker does not guarantee which kernel name (eth0/eth1) maps to which
+        # network, so derive the internal interface by subnet on the host, not by name.
     ports:
       - "172.16.130.1:2222:22"      # Kali reaches the edge here; nothing else is exposed
     cap_add: [NET_RAW, NET_ADMIN]    # so ping / Scapy / arpspoof work from inside the foothold
