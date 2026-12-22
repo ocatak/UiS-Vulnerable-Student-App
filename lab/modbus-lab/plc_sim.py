@@ -23,7 +23,7 @@ def unit(hr, co, di, ir):
     )
 
 # unit 1 - pump/dosing. HR0 pump speed setpoint(rpm), HR1 chlorine ppm x10,
-#          HR2/HR3 tank temps; CO0 pump run, CO2 dosing enable;
+#          HR2/HR3 tank temps; CO0 pump run, CO1 dosing-pump relay, CO2 dosing enable;
 #          IR0 flow (L/s), IR1 header pressure (kPa)
 pump = unit(hr=[1500, 72, 68, 70, 0, 0, 0, 0, 0, 0],
             co=[1, 0, 1, 0, 0, 0, 0, 0],

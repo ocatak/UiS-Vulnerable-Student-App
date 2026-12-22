@@ -1,0 +1,51 @@
+name: security
+on: [push, pull_request]
+
+jobs:
+  sast-and-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }          # full history, so gitleaks can scan it
+
+      - name: Semgrep (custom rules + registry security packs)
+        # The old returntocorp/semgrep-action was archived in 2024; run the CLI instead.
+        run: |
+          pip install semgrep
+          semgrep scan --error \
+            --config .semgrep/secureapp.yml \
+            --config p/python \
+            --config p/owasp-top-ten
+
+      - name: gitleaks (committed secrets)
+        uses: gitleaks/gitleaks-action@v2
+
+      - name: pip-audit (dependency CVEs)
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt
+
+  unit-and-regression-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Bring up the stack
+        run: docker compose up -d --wait
+      - name: Install test deps
+        run: pip install pytest requests
+      - name: Run the find->fix regression tests
+        run: pytest tests/test_security_regressions.py -v
+
+  dast:
+    needs: unit-and-regression-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot staged app
+        run: docker compose up -d --wait
+      - name: Nuclei against the staged deploy
+        uses: projectdiscovery/nuclei-action@main
+        with:
+          target: http://localhost:18181

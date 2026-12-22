@@ -1,0 +1,69 @@
+# Semgrep ruleset for the UiS Vulnerable Student App (Chapter 14).
+#
+# Teaching point: the obvious rule `cur.execute(f"...")` MISSES this codebase,
+# because the f-string is built on a previous line and only the variable is
+# passed to execute(). Taint mode is what catches the real two-step sink
+# (course_routes.py:26 -> :31, admin_routes.py:100 -> :104).
+#
+# Run from the app repo root:
+#   semgrep --config /path/to/secure-coding-kit/.semgrep/secureapp.yml backend/
+rules:
+  # 1. SQL injection — f-string / %-format / .format() flowing into cur.execute.
+  #    Taint mode catches the TWO-STEP sink that a plain pattern on
+  #    cur.execute(f"...") would miss.
+  - id: sqli-fstring-execute
+    languages: [python]
+    severity: ERROR
+    message: >
+      User-controlled string reaches cur.execute(). Use a parameterised query:
+      cur.execute("... %s ...", (value,)).
+    mode: taint
+    pattern-sources:
+      - pattern: f"..."
+      - pattern: "$S % $X"
+      - pattern: "$S.format(...)"
+    pattern-sinks:
+      - pattern: $CUR.execute($SINK, ...)
+
+  # 2. Weak password hashing — SHA-256 (or MD5/SHA-1) used on a password.
+  - id: weak-password-hash
+    languages: [python]
+    severity: ERROR
+    message: >
+      Unsalted fast hash used for a password. Use bcrypt / argon2id.
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.sha256(...)
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(password|passwd|pwd).*
+
+  # 3. SSRF — a request-derived value flowing into requests.get/post.
+  - id: ssrf-requests-user-url
+    languages: [python]
+    severity: ERROR
+    message: >
+      Outbound request to a user-controlled URL (SSRF). Allow-list the host and
+      block internal/link-local ranges before fetching.
+    mode: taint
+    pattern-sources:
+      - pattern: $URL
+        requires-regex: (?i)(url|host|uri|endpoint)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.get(...)
+              - pattern: requests.post(...)
+
+  # 4. Jinja2 |safe — XSS opt-out. Generic mode so it scans .html templates.
+  - id: jinja-safe-filter
+    languages: [generic]
+    severity: WARNING
+    paths:
+      include: ["*.html"]
+    message: >
+      '|safe' disables Jinja2 autoescaping (stored XSS). Remove it, or sanitise
+      with an allow-list (nh3/bleach) and mark only the sanitised output safe.
+    pattern: "|safe"
